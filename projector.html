@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#03252F">
+  <title>شاشة البروجكتر المباشرة — فعالية مِضادّ</title>
+  
+  <style>
+    @font-face {
+      font-family: 'Noto Sans Arabic';
+      font-weight: 400;
+      src: url('assets/fonts/NotoSansArabic-Regular.woff2') format('woff2');
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Noto Sans Arabic';
+      font-weight: 700;
+      src: url('assets/fonts/NotoSansArabic-Bold.woff2') format('woff2');
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'TufuliArabicDEMO-Bold';
+      font-weight: 700;
+      src: url('assets/fonts/TufuliArabicDEMO-Bold.otf') format('opentype');
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Amiri';
+      font-weight: 700;
+      src: url('assets/fonts/Amiri-Bold.woff2') format('woff2');
+      font-display: swap;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 15%, #08424D 0%, #03252F 55%, #010c10 100%);
+      color: #F5EDE2;
+      font-family: 'Noto Sans Arabic', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px 24px;
+      gap: 16px;
+    }
+
+    /* هيدر شاشة البروجكتر */
+    header.projector-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 22px;
+      background: rgba(3, 37, 47, 0.85);
+      border: 1px solid rgba(176, 139, 68, 0.35);
+      border-radius: 16px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+    }
+    .projector-brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .projector-logo {
+      width: 58px;
+      height: 58px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 10px rgba(215, 182, 111, 0.35));
+    }
+    .projector-brand-text span {
+      display: block;
+      font-size: 13px;
+      color: #D7B66F;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    .projector-brand-text h1 {
+      font-family: 'TufuliArabicDEMO-Bold', 'Amiri', serif;
+      font-size: 30px;
+      color: #F5EDE2;
+      line-height: 1.1;
+      margin-top: 2px;
+    }
+    .projector-brand-text h1 em {
+      color: #D7B66F;
+      font-style: normal;
+    }
+
+    .projector-top-meta {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .live-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(231, 76, 60, 0.15);
+      border: 1px solid rgba(231, 76, 60, 0.4);
+      color: #ff6b6b;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .live-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ff4757;
+      box-shadow: 0 0 10px #ff4757;
+      animation: livePulse 1.6s ease-in-out infinite;
+    }
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.8); }
+    }
+    .projector-clock {
+      font-family: monospace;
+      font-size: 22px;
+      font-weight: 800;
+      color: #D7B66F;
+      background: rgba(1, 18, 22, 0.7);
+      border: 1px solid rgba(176, 139, 68, 0.35);
+      padding: 6px 16px;
+      border-radius: 10px;
+      letter-spacing: 2px;
+    }
+    .fullscreen-btn {
+      background: linear-gradient(135deg, #B08B44, #D7B66F);
+      color: #03252F;
+      border: none;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 10px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 15px rgba(176, 139, 68, 0.3);
+      transition: all 0.2s ease;
+    }
+    .fullscreen-btn:hover {
+      transform: scale(1.04);
+      box-shadow: 0 6px 20px rgba(215, 182, 111, 0.5);
+    }
+
+    /* المسرح المزدوج المتناسق */
+    main.projector-stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(340px, 1fr);
+      gap: 22px;
+      flex: 1;
+      align-items: start;
+    }
+
+    /* الجانب الأيمن: لوحة الكوميك الجماعية */
+    .comic-stage-card {
+      background: rgba(3, 37, 47, 0.75);
+      border: 1px solid rgba(176, 139, 68, 0.35);
+      border-radius: 20px;
+      padding: 18px 22px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .comic-stage-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .comic-stage-head-copy span.eyebrow {
+      display: block;
+      font-size: 12px;
+      color: #a9c4b9;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .comic-stage-head-copy h2 {
+      font-size: 24px;
+      color: #F5EDE2;
+      font-family: 'Amiri', 'Noto Sans Arabic', serif;
+    }
+    .comic-percent-badge {
+      background: rgba(0, 103, 110, 0.45);
+      border: 1px solid rgba(0, 194, 203, 0.4);
+      color: #D7B66F;
+      font-size: 16px;
+      font-weight: 800;
+      padding: 6px 16px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .comic-stage-progress-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(1, 18, 22, 0.85);
+      border-radius: 999px;
+      border: 1px solid rgba(245, 237, 226, 0.1);
+      overflow: hidden;
+    }
+    .comic-stage-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #00676E, #00C2CB, #D7B66F);
+      box-shadow: 0 0 14px rgba(0, 194, 203, 0.7);
+      transition: width 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    /* شبكة الـ 120 قطعة — الاتجاه الفيزيائي الصحيح LTR لتطابق الصورة */
+    .comic-projector-board {
+      display: grid !important;
+      grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+      direction: ltr !important; /* لضمان تطابق إحداثيات الصورة الأصلية من اليسار إلى اليمين بدقة 100% */
+      gap: 3px;
+      background: #021217;
+      padding: 8px;
+      border-radius: 12px;
+      border: 2px solid #08424D;
+      box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8);
+      width: 100%;
+      aspect-ratio: 1672 / 941;
+      position: relative;
+    }
+    .comic-p-tile {
+      position: relative;
+      aspect-ratio: 1.48 / 1;
+      overflow: hidden;
+      border-radius: 2px;
+      border: 1px solid rgba(245, 237, 226, 0.08);
+      background: rgba(8, 66, 77, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+    }
+    .comic-p-tile.revealed {
+      border: 1px solid rgba(0, 0, 0, 0.3);
+      box-shadow: 0 0 8px rgba(0, 194, 203, 0.25);
+    }
+    .comic-p-tile.just-revealed {
+      animation: tileShimmer 2s ease forwards;
+    }
+    @keyframes tileShimmer {
+      0% { transform: scale(1.15); box-shadow: 0 0 20px #D7B66F; z-index: 10; }
+      100% { transform: scale(1); box-shadow: 0 0 8px rgba(0, 194, 203, 0.25); z-index: 1; }
+    }
+    .comic-p-tile:not(.revealed) .tile-num {
+      font-size: 10px;
+      color: rgba(215, 182, 111, 0.4);
+      font-weight: 600;
+    }
+    .comic-p-tile .tile-owner {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(3, 37, 47, 0.88);
+      color: #F5EDE2;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1px 2px;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      direction: rtl;
+    }
+
+    /* الجانب الأيسر: قائمة المتصدرين (أول 5 من حيث النقاط) */
+    .leaderboard-stage-card {
+      background: rgba(3, 37, 47, 0.75);
+      border: 1px solid rgba(176, 139, 68, 0.35);
+      border-radius: 20px;
+      padding: 18px 22px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .leaderboard-stage-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(245, 237, 226, 0.12);
+      padding-bottom: 10px;
+    }
+    .leaderboard-stage-head-copy span.eyebrow {
+      display: block;
+      font-size: 12px;
+      color: #a9c4b9;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .leaderboard-stage-head-copy h2 {
+      font-size: 24px;
+      color: #F5EDE2;
+      font-family: 'Amiri', 'Noto Sans Arabic', serif;
+    }
+
+    .podium-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .podium-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      border-radius: 14px;
+      background: rgba(8, 66, 77, 0.4);
+      border: 1px solid rgba(245, 237, 226, 0.1);
+      transition: all 0.3s ease;
+    }
+    .podium-item.rank-1 {
+      background: linear-gradient(135deg, rgba(176, 139, 68, 0.35) 0%, rgba(8, 66, 77, 0.65) 100%);
+      border: 1.5px solid #D7B66F;
+      box-shadow: 0 4px 18px rgba(176, 139, 68, 0.25);
+    }
+    .podium-item.rank-2 {
+      background: linear-gradient(135deg, rgba(192, 192, 192, 0.22) 0%, rgba(8, 66, 77, 0.5) 100%);
+      border: 1.5px solid #d2d2d2;
+    }
+    .podium-item.rank-3 {
+      background: linear-gradient(135deg, rgba(205, 127, 50, 0.22) 0%, rgba(8, 66, 77, 0.5) 100%);
+      border: 1.5px solid #cd7f32;
+    }
+    .podium-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .podium-medal {
+      font-size: 26px;
+      min-width: 32px;
+      text-align: center;
+    }
+    .podium-name-box b {
+      display: block;
+      font-size: 18px;
+      color: #F5EDE2;
+      font-family: 'Amiri', 'Noto Sans Arabic', serif;
+    }
+    .podium-name-box small {
+      font-size: 12px;
+      color: #a9c4b9;
+    }
+    .podium-item.rank-1 .podium-name-box b {
+      color: #FFFFFF;
+      font-size: 20px;
+    }
+    .podium-points {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+    .podium-points b {
+      font-size: 22px;
+      font-weight: 800;
+      color: #D7B66F;
+    }
+    .podium-points small {
+      font-size: 11px;
+      color: #a9c4b9;
+    }
+
+    /* إحصائيات سريعة للفعالية */
+    .quick-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .quick-stat-box {
+      background: rgba(1, 18, 22, 0.6);
+      border: 1px solid rgba(176, 139, 68, 0.2);
+      border-radius: 12px;
+      padding: 10px 14px;
+      text-align: center;
+    }
+    .quick-stat-box span {
+      display: block;
+      font-size: 12px;
+      color: #a9c4b9;
+      margin-bottom: 2px;
+    }
+    .quick-stat-box b {
+      font-size: 22px;
+      font-weight: 800;
+      color: #F5EDE2;
+    }
+
+    /* شريط التمرير الحي السفلي */
+    footer.projector-ticker-wrap {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: rgba(3, 37, 47, 0.85);
+      border: 1px solid rgba(176, 139, 68, 0.35);
+      border-radius: 14px;
+      padding: 10px 20px;
+      overflow: hidden;
+    }
+    .ticker-pill {
+      background: #B08B44;
+      color: #03252F;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .ticker-scroll {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .ticker-text {
+      display: inline-block;
+      font-size: 15px;
+      color: #F5EDE2;
+      animation: tickerMarquee 28s linear infinite;
+    }
+    @keyframes tickerMarquee {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    .fullscreen-prompt {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(176, 139, 68, 0.95);
+      color: #03252F;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 10px 22px;
+      border-radius: 999px;
+      box-shadow: 0 6px 25px rgba(0, 0, 0, 0.5);
+      cursor: pointer;
+      z-index: 9999;
+      animation: bouncePrompt 2s infinite;
+    }
+    @keyframes bouncePrompt {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(-6px); }
+    }
+
+    @media (max-width: 900px) {
+      main.projector-stage {
+        grid-template-columns: 1fr;
+      }
+      .comic-projector-board {
+        aspect-ratio: auto;
+        height: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- الهيدر العلوي -->
+  <header class="projector-nav">
+    <div class="projector-brand-wrap">
+      <img src="assets/images/site-logo.png" alt="شعار الفعالية" class="projector-logo">
+      <div class="projector-brand-text">
+        <span>كلية الصيدلة · جامعة أم القرى — نادي يقن الصيدلاني</span>
+        <h1>فعالية <em>مِضادّ</em> للتوعية بالمضادات الحيوية</h1>
+      </div>
+    </div>
+    <div class="projector-top-meta">
+      <span class="live-indicator"><span class="live-dot"></span> مباشر</span>
+      <span id="projector-clock" class="projector-clock">--:--:--</span>
+      <button id="toggle-fullscreen-btn" class="fullscreen-btn" type="button">⛶ ملء الشاشة</button>
+    </div>
+  </header>
+
+  <!-- المسرح الرئيسي المزدوج -->
+  <main class="projector-stage">
+    
+    <!-- 1. لوحة الكوميك الجماعية المباشرة (نفس لوحة الموقع الأساسية) -->
+    <section class="comic-stage-card">
+      <div class="comic-stage-head">
+        <div class="comic-stage-head-copy">
+          <span class="eyebrow">جدار الأبطال</span>
+          <h2>لوحة الكوميك الجماعية</h2>
+        </div>
+        <span id="comic-progress-badge" class="comic-percent-badge">٠ / ١٢٠ مربعًا (٠٪)</span>
+      </div>
+      <div class="comic-stage-progress-track">
+        <div id="comic-progress-fill" class="comic-stage-progress-fill" style="width: 0%;"></div>
+      </div>
+      <div id="comic-projector-board" class="comic-projector-board" aria-label="لوحة الكوميك الجماعية">
+        <!-- يتم توليد الـ 120 مربعاً بالجافاسكريبت مع التحديث الفوري -->
+      </div>
+    </section>
+
+    <!-- 2. منصة شرف المتصدرين (أول 5 نقاط من قاعدة البيانات) -->
+    <section class="leaderboard-stage-card">
+      <div class="leaderboard-stage-head">
+        <div class="leaderboard-stage-head-copy">
+          <span class="eyebrow">منصة الشرف</span>
+          <h2>القائمة الشرفية 🏆</h2>
+        </div>
+        <span>النقاط المجمّعة الأصلية</span>
+      </div>
+
+      <div id="podium-list" class="podium-list">
+        <div class="podium-item rank-1">
+          <div class="podium-left"><span class="podium-medal">🥇</span><div class="podium-name-box"><b>بطل التوعية</b><small>المركز الأول · في انتظار المشاركين</small></div></div>
+          <div class="podium-points"><b id="p-score-1">٠</b><small>نقطة مجمّعة</small></div>
+        </div>
+        <div class="podium-item rank-2">
+          <div class="podium-left"><span class="podium-medal">🥈</span><div class="podium-name-box"><b>مشارك متميز</b><small>المركز الثاني · في انتظار المشاركين</small></div></div>
+          <div class="podium-points"><b id="p-score-2">٠</b><small>نقطة مجمّعة</small></div>
+        </div>
+        <div class="podium-item rank-3">
+          <div class="podium-left"><span class="podium-medal">🥉</span><div class="podium-name-box"><b>مشارك متميز</b><small>المركز الثالث · في انتظار المشاركين</small></div></div>
+          <div class="podium-points"><b id="p-score-3">٠</b><small>نقطة مجمّعة</small></div>
+        </div>
+        <div class="podium-item rank-4">
+          <div class="podium-left"><span class="podium-medal">🎖️</span><div class="podium-name-box"><b>مشارك متميز</b><small>المركز الرابع · في انتظار المشاركين</small></div></div>
+          <div class="podium-points"><b id="p-score-4">٠</b><small>نقطة مجمّعة</small></div>
+        </div>
+        <div class="podium-item rank-5">
+          <div class="podium-left"><span class="podium-medal">🎖️</span><div class="podium-name-box"><b>مشارك متميز</b><small>المركز الخامس · في انتظار المشاركين</small></div></div>
+          <div class="podium-points"><b id="p-score-5">٠</b><small>نقطة مجمّعة</small></div>
+        </div>
+      </div>
+
+      <!-- إحصائيات سريعة للفعالية -->
+      <div class="quick-stats-grid">
+        <div class="quick-stat-box"><span>رواد الفعالية 👥</span><b id="p-stat-visitors">٠</b></div>
+        <div class="quick-stat-box"><span>زيارات الأركان 📍</span><b id="p-stat-visits">٠</b></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- شريط الأخبار الحي -->
+  <footer class="projector-ticker-wrap">
+    <span class="ticker-pill">تحديث حي</span>
+    <div class="ticker-scroll">
+      <span class="ticker-text" id="projector-ticker-msg">
+        مرحبًا بكم في فعالية مِضادّ للتوعية بالاستخدام المسؤول للمضادات الحيوية · كلية الصيدلة بجامعة أم القرى · نادي يقن الصيدلاني · شارك في الأركان واكشف قطعة من لوحة الأبطال!
+      </span>
+    </div>
+  </footer>
+
+  <div id="fullscreen-prompt" class="fullscreen-prompt">اضغط في أي مكان لتفعيل العرض بملء الشاشة ⛶</div>
+
+  <!-- سكربتات الربط المباشر مع سوبابيس والتحديث الفوري -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+
+  <script>
+    const AR_DIGITS = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+    function ar(num) {
+      if (num === null || num === undefined) return '';
+      return String(num).replace(/\d/g, d => AR_DIGITS[Number(d)]);
+    }
+
+    let supabaseClient = null;
+    if (window.APP_CONFIG && window.supabase) {
+      supabaseClient = window.supabase.createClient(window.APP_CONFIG.SUPABASE_URL, window.APP_CONFIG.SUPABASE_ANON_KEY);
+    }
+
+    // 1. تفعيل وضع ملء الشاشة الكامل (iPad, iOS, Android, Desktop)
+    function toggleFullScreen() {
+      const doc = document.documentElement;
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        if (doc.requestFullscreen) doc.requestFullscreen().catch(() => {});
+        else if (doc.webkitRequestFullscreen) doc.webkitRequestFullscreen();
+        else if (doc.mozRequestFullScreen) doc.mozRequestFullScreen();
+        else if (doc.msRequestFullscreen) doc.msRequestFullscreen();
+        document.getElementById('fullscreen-prompt')?.remove();
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      }
+    }
+
+    document.getElementById('toggle-fullscreen-btn')?.addEventListener('click', toggleFullScreen);
+    document.getElementById('fullscreen-prompt')?.addEventListener('click', toggleFullScreen);
+
+    document.addEventListener('click', () => {
+      document.getElementById('fullscreen-prompt')?.remove();
+    }, { once: true });
+
+    // 2. تحديث الساعة الحية
+    function updateClock() {
+      const clockEl = document.getElementById('projector-clock');
+      if (clockEl) {
+        clockEl.textContent = new Date().toLocaleTimeString('ar-SA');
+      }
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // 3. بناء وتحديث لوحة الكوميك الجماعية (Community Comic Board)
+    const ART_PANEL_COUNT = 120;
+    const boardEl = document.getElementById('comic-projector-board');
+    let previousRevealedSet = new Set();
+
+    function initTilesGrid() {
+      if (!boardEl || boardEl.children.length === ART_PANEL_COUNT) return;
+      boardEl.replaceChildren();
+      for (let n = 1; n <= ART_PANEL_COUNT; n++) {
+        const tile = document.createElement('div');
+        tile.id = `ptile-${n}`;
+        tile.className = 'comic-p-tile';
+        const num = document.createElement('span');
+        num.className = 'tile-num';
+        num.textContent = ar(n);
+        tile.appendChild(num);
+        boardEl.appendChild(tile);
+      }
+    }
+    initTilesGrid();
+
+    async function refreshComicBoard() {
+      initTilesGrid();
+      if (!supabaseClient || !boardEl) return;
+      try {
+        const { data, error } = await supabaseClient
+          .from('community_artworks')
+          .select('id,panel_number,player_name')
+          .order('panel_number', { ascending: true });
+
+        const rows = (!error && data) ? data : [];
+        const byPanel = new Map(rows.map(r => [Number(r.panel_number), r]));
+
+        const count = rows.length;
+        const percent = Math.min(100, Math.round((count / ART_PANEL_COUNT) * 100));
+        const badge = document.getElementById('comic-progress-badge');
+        const fill = document.getElementById('comic-progress-fill');
+        if (badge) badge.textContent = `${ar(count)} / ١٢٠ مربعًا (${ar(percent)}٪)`;
+        if (fill) fill.style.width = `${percent}%`;
+
+        for (let n = 1; n <= ART_PANEL_COUNT; n++) {
+          const tile = document.getElementById(`ptile-${n}`);
+          if (!tile) continue;
+          const a = byPanel.get(n);
+          const row = Math.floor((n - 1) / 12); // 0 to 9
+          const col = (n - 1) % 12;             // 0 to 11
+
+          if (a) {
+            if (!tile.classList.contains('revealed')) {
+              tile.className = 'comic-p-tile revealed';
+              if (previousRevealedSet.size > 0 && !previousRevealedSet.has(n)) {
+                tile.classList.add('just-revealed');
+                const ticker = document.getElementById('projector-ticker-msg');
+                if (ticker) {
+                  ticker.textContent = `✨ نبارك للمشارك [${a.player_name}] كشف المربع رقم (${ar(n)}) في لوحة الكوميك الجماعية! · معرفة اليوم، حماية للغد.`;
+                }
+              }
+              tile.style.setProperty('background-image', 'url("assets/community-comic.png")', 'important');
+              tile.style.setProperty('background-size', '1200% 1000%', 'important');
+              tile.style.setProperty('background-position', `${(col * 100) / 11}% ${(row * 100) / 9}%`, 'important');
+
+              tile.replaceChildren();
+              const owner = document.createElement('span');
+              owner.className = 'tile-owner';
+              owner.textContent = a.player_name;
+              tile.appendChild(owner);
+            }
+          } else {
+            tile.className = 'comic-p-tile';
+            tile.style.backgroundImage = 'none';
+            tile.replaceChildren();
+            const num = document.createElement('span');
+            num.className = 'tile-num';
+            num.textContent = ar(n);
+            tile.appendChild(num);
+          }
+        }
+        previousRevealedSet = new Set(rows.map(r => Number(r.panel_number)));
+      } catch (err) {
+        console.warn('Comic board live sync fallback:', err);
+      }
+    }
+
+    // 4. تحديث القائمة الشرفية (أول 5 من حيث النقاط المجمعة الأصلية)
+    async function refreshLeaderboard() {
+      if (!supabaseClient) return;
+      try {
+        const { data, error } = await supabaseClient
+          .from('event_leaderboard')
+          .select('display_name,player_key,total_score,game_points,quiz_points')
+          .order('total_score', { ascending: false })
+          .limit(5);
+
+        if (error) throw error;
+        const top5 = data || [];
+        const medals = ['🥇', '🥈', '🥉', '🎖️', '🎖️'];
+        const rankLabels = ['المركز الأول', 'المركز الثاني', 'المركز الثالث', 'المركز الرابع', 'المركز الخامس'];
+
+        const podiumList = document.getElementById('podium-list');
+        if (podiumList && top5.length > 0) {
+          podiumList.replaceChildren();
+          top5.forEach((item, idx) => {
+            const name = item.display_name || item.player_key || 'مشارك';
+            const gPts = Number(item.game_points || 0);
+            const qPts = Number(item.quiz_points || 0);
+            const total = Number(item.total_score !== undefined ? item.total_score : (gPts + qPts));
+
+            const card = document.createElement('div');
+            card.className = `podium-item rank-${idx + 1}`;
+            card.innerHTML = `
+              <div class="podium-left">
+                <span class="podium-medal">${medals[idx]}</span>
+                <div class="podium-name-box">
+                  <b>${name}</b>
+                  <small>${rankLabels[idx]} · اللعبة ${ar(gPts)} · الاختبار ${ar(qPts)}</small>
+                </div>
+              </div>
+              <div class="podium-points">
+                <b>${ar(total)}</b>
+                <small>نقطة مجمّعة</small>
+              </div>
+            `;
+            podiumList.appendChild(card);
+          });
+        }
+      } catch (err) {
+        console.warn('Leaderboard sync fallback:', err);
+      }
+    }
+
+    // 5. تحديث الإحصائيات العامة (الزيارات وزيارات الأركان)
+    async function refreshGeneralStats() {
+      if (!supabaseClient) return;
+      try {
+        const [{ count: visitsCount }, { count: boothVisitsCount }] = await Promise.all([
+          supabaseClient.from('event_visits').select('*', { count: 'exact', head: true }),
+          supabaseClient.from('booth_visits').select('*', { count: 'exact', head: true })
+        ]);
+
+        if (visitsCount !== null && visitsCount !== undefined) {
+          const vEl = document.getElementById('p-stat-visitors');
+          if (vEl) vEl.textContent = ar(visitsCount);
+        }
+        if (boothVisitsCount !== null && boothVisitsCount !== undefined) {
+          const bEl = document.getElementById('p-stat-visits');
+          if (bEl) bEl.textContent = ar(boothVisitsCount);
+        }
+      } catch (e) {}
+    }
+
+    // 6. الاشتراك في التحديث الفوري المباشر (Supabase Realtime)
+    function startRealtimeSync() {
+      if (!supabaseClient) return;
+      supabaseClient.channel('projector-live-sync')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'community_artworks' }, () => {
+          refreshComicBoard();
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'event_leaderboard' }, () => {
+          refreshLeaderboard();
+        })
+        .subscribe();
+    }
+
+    // تشغيل فوري
+    refreshComicBoard();
+    refreshLeaderboard();
+    refreshGeneralStats();
+    startRealtimeSync();
+
+    setInterval(() => {
+      refreshComicBoard();
+      refreshLeaderboard();
+      refreshGeneralStats();
+    }, 4000);
+
+    window.addEventListener('load', () => {
+      setTimeout(toggleFullScreen, 600);
+    });
+  </script>
+</body>
+</html>

@@ -10267,3 +10267,181 @@ body.community-board-open .comic-preview-overlay {
     width: min(100%, calc((100dvh - 58px) * 16 / 9)) !important;
   }
 }
+
+
+/* ===================================================================
+   إصلاحات التجاوب والتوافق المتقدمة (Responsive & Device Fixes)
+   تحافظ 100% على نفس التصميم والألوان والهوية المعتمدة
+=================================================================== */
+
+/* 1. إصلاح شبكة الكوميك الجماعية: الحفاظ الدائم على 12 عموداً والاتجاه الصحيح لكشف الصورة الأصلية بدقة */
+.comic-board,
+.comic-board.board-expanded,
+#community-art .comic-board,
+#community-art .comic-board.board-expanded,
+#community-art .comic-board.board-image-preview {
+  display: grid !important;
+  grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+  direction: ltr !important;
+}
+
+@media (max-width: 760px) {
+  .comic-board {
+    grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+    gap: 3px !important;
+    padding: 6px !important;
+  }
+  .comic-panel-tile {
+    aspect-ratio: 1.25 / 1 !important;
+  }
+}
+
+/* 2. إصلاح مطابقة موضع دبوس البوث مع محدد المدير */
+.pin {
+  transform: translate(-50%, -50%) !important;
+}
+
+/* 3. إصلاح الهيرو على الهواتف لمنع خروج الرسوم خارج الشاشة */
+@media (max-width: 760px) {
+  .hero {
+    overflow: hidden !important;
+    position: relative !important;
+  }
+  .hero-art {
+    left: auto !important;
+    right: -20px !important;
+    max-width: 140px !important;
+    opacity: 0.28 !important;
+    pointer-events: none !important;
+  }
+  .hero-art .secret-emblem {
+    pointer-events: auto !important;
+    cursor: pointer !important;
+  }
+}
+
+/* 4. إصلاح القائمة العلوية للهواتف لتكون قابلة للتمرير السلس والأزرار ظاهرة دائماً */
+@media (max-width: 760px) {
+  .topbar {
+    height: auto !important;
+    min-height: 60px !important;
+    padding: 10px 14px !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+  }
+  .topbar .brand {
+    flex: 0 0 auto !important;
+  }
+  .topbar nav {
+    order: 2 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    gap: 8px !important;
+    padding: 4px 2px 6px !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+  }
+  .topbar nav::-webkit-scrollbar {
+    display: none !important;
+  }
+  .topbar nav a,
+  .topbar nav .outline-btn {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    min-height: 38px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+  }
+}
+
+/* 5. تجاوب أجهزة التابلت والأيباد (768px - 1024px) */
+@media (min-width: 761px) and (max-width: 1024px) {
+  .topbar {
+    padding: 0 20px !important;
+  }
+  .topbar nav {
+    gap: 12px !important;
+  }
+  .topbar nav a {
+    font-size: 11px !important;
+    padding: 6px 8px !important;
+  }
+  .game-layout {
+    grid-template-columns: minmax(0, 1.4fr) minmax(240px, 0.9fr) !important;
+  }
+}
+
+/* 6. استقرار شاشة القفل ولوحة الإدارة */
+.site-lock-screen:not(.hidden) {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483000 !important;
+  overflow-y: auto !important;
+  display: grid !important;
+  place-items: center !important;
+  padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)) !important;
+}
+
+.site-lock-screen.hidden,
+#site-lock-screen.hidden {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+#admin-modal {
+  z-index: 2147483002 !important;
+}
+
+/* 7. تحسين أهداف اللمس على الهواتف والأجهزة اللوحية */
+.quiz-option {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.quiz-option input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+.comic-fullscreen-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+
+/* زر فتح البروجكتر في لوحة التحكم */
+.projector-launch-btn {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  padding: 12px 18px !important;
+  margin: 0 0 16px 0 !important;
+  background: linear-gradient(135deg, #B08B44, #D7B66F) !important;
+  color: #03252F !important;
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  text-decoration: none !important;
+  border-radius: 10px !important;
+  box-shadow: 0 4px 15px rgba(176, 139, 68, 0.35) !important;
+  cursor: pointer !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+.projector-launch-btn:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 6px 20px rgba(215, 182, 111, 0.5) !important;
+}
