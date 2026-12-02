@@ -60,6 +60,7 @@
 
     /* هيدر شاشة البروجكتر */
     header.projector-nav {
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -70,6 +71,32 @@
       backdrop-filter: blur(12px);
       box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
     }
+
+    /* باركود دخول الموقع أسفل عنوان القائمة الشرفية */
+    .site-qr-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 0 12px;
+      text-align: center;
+    }
+    .site-qr-block h2 {
+      margin: 0;
+      font-size: 24px;
+      font-family: 'TufuliArabicDEMO-Bold', 'Amiri', serif;
+      font-weight: 700;
+      color: #F5EDE2;
+    }
+    .site-qr-block img {
+      width: 120px;
+      height: 120px;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 0 10px rgba(215, 182, 111, 0.35));
+    }
+
     .projector-brand-wrap {
       display: flex;
       align-items: center;
@@ -475,26 +502,53 @@
         aspect-ratio: auto;
         height: auto;
       }
+      .site-qr-block img {
+        width: 100px;
+        height: 100px;
+      }
+      .site-qr-block h2 {
+        font-size: 21px;
+      }
     }
   </style>
 </head>
 <body>
 
-  <!-- الهيدر العلوي -->
-  <header class="projector-nav">
-    <div class="projector-brand-wrap">
-      <img src="assets/images/site-logo.png" alt="شعار الفعالية" class="projector-logo">
-      <div class="projector-brand-text">
-        <span>كلية الصيدلة · جامعة أم القرى — نادي يقن الصيدلاني</span>
-        <h1>فعالية <em>مِضادّ</em> للتوعية بالمضادات الحيوية</h1>
-      </div>
+<header class="projector-nav">
+
+  <div class="projector-brand-wrap">
+    <img
+      src="assets/images/site-logo.png"
+      alt="شعار الفعالية"
+      class="projector-logo"
+    >
+
+    <div class="projector-brand-text">
+      <span>كلية الصيدلة · جامعة أم القرى — نادي يقن</span>
+      <h1>فعالية <em>مِضادّ</em> للتوعية بالمضادات الحيوية</h1>
     </div>
-    <div class="projector-top-meta">
-      <span class="live-indicator"><span class="live-dot"></span> مباشر</span>
-      <span id="projector-clock" class="projector-clock">--:--:--</span>
-      <button id="toggle-fullscreen-btn" class="fullscreen-btn" type="button">⛶ ملء الشاشة</button>
-    </div>
-  </header>
+  </div>
+
+  <div class="projector-top-meta">
+    <span class="live-indicator">
+      <span class="live-dot"></span>
+      مباشر
+    </span>
+
+    <span id="projector-clock" class="projector-clock">
+      --:--:--
+    </span>
+
+    <button
+      id="toggle-fullscreen-btn"
+      class="fullscreen-btn"
+      type="button"
+    >
+      ⛶ ملء الشاشة
+    </button>
+  </div>
+
+</header>
 
   <!-- المسرح الرئيسي المزدوج -->
   <main class="projector-stage">
@@ -549,6 +603,11 @@
         </div>
       </div>
 
+      <div class="site-qr-block">
+        <h2>باركود دخول الموقع</h2>
+        <img src="assets/images/barcode.png" alt="باركود دخول الموقع">
+      </div>
+
       <!-- إحصائيات سريعة للفعالية -->
       <div class="quick-stats-grid">
         <div class="quick-stat-box"><span>رواد الفعالية 👥</span><b id="p-stat-visitors">٠</b></div>
@@ -563,9 +622,7 @@
     <span class="ticker-pill">تحديث حي</span>
     <div class="ticker-scroll">
       <span class="ticker-text" id="projector-ticker-msg">
-        مرحبًا بكم في فعالية مِضادّ للتوعية بالاستخدام المسؤول للمضادات الحيوية · كلية الصيدلة بجامعة أم القرى · نادي يقن الصيدلاني · شارك في الأركان واكشف قطعة من لوحة الأبطال!
-      </span>
-    </div>
+        مرحبًا بكم في فعالية مِضادّ للتوعية بالاستخدام المسؤول للمضادات الحيوية · كلية الصيدلة بجامعة أم القرى · بقيادة محمد دليح & سديم الحارثي · نادي يقن  · برمجة الموقع من قبل محمد لبني · شارك في الأركان واكشف قطعة من لوحة الأبطال!    </div>
   </footer>
 
   <div id="fullscreen-prompt" class="fullscreen-prompt">اضغط في أي مكان لتفعيل العرض بملء الشاشة ⛶</div>

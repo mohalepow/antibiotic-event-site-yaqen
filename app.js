@@ -1030,6 +1030,9 @@ async function recordPlayerPoints(name, options = {}) {
     if (typeof loadLeaders === "function") {
       await loadLeaders();
     }
+    if (typeof loadShop === "function") {
+      await loadShop();
+    }
     return true;
   } catch (err) {
     console.error("recordPlayerPoints error:", err);
@@ -1090,6 +1093,7 @@ $("identity-save")?.addEventListener("click", async () => {
   toast(`أهلًا بك يا ${name}!`);
 
   await loadVisitedBoothCards();
+  if (typeof loadShop === "function") await loadShop();
   if (pendingQrBooth) {
     $("booth-checkin-player").value = name;
     openModal("booth-checkin-modal");
@@ -1508,7 +1512,7 @@ $("quiz-submit")?.addEventListener("click", async () => {
   answers.forEach((ans, idx) => {
     if (ans === correctAnswers[idx]) correctCount++;
   });
-  const points = correctCount * 10;
+  const points = correctCount * 5;
 
   if (supabaseClient) {
     try {
@@ -1630,6 +1634,7 @@ function initLeaderboardRealtime() {
     leaderboardChannel = supabaseClient.channel("public-leaderboard-live")
       .on("postgres_changes", { event: "*", schema: "public", table: "event_leaderboard" }, () => {
         loadLeaders();
+        if (typeof loadShop === "function") loadShop();
       })
       .subscribe();
   } catch (e) {
@@ -1712,7 +1717,7 @@ $("booth-checkin-submit")?.addEventListener("click", async () => {
     if (!alreadyVisited) {
       try {
         await recordPlayerPoints(name, {
-          gamePointsAdd: 10,
+          gamePointsAdd: 25,
           isGame: false
         });
       } catch (e) {}
@@ -1760,7 +1765,7 @@ $("booth-checkin-submit")?.addEventListener("click", async () => {
       safeStorage.set("comic-secret-found", "yes");
       secret?.classList.remove("hidden");
       secret?.scrollIntoView({ behavior: "smooth", block: "center" });
-      if (secretProgress) secretProgress.textContent = secretWon ? "تم فتح ختم الحارس المجهول ✓" : "المهمة: احصل على ٥٠/٥٠ في تحدّي المعرفة.";
+      if (secretProgress) secretProgress.textContent = secretWon ? "تم فتح ختم الحارس المجهول ✓" : "المهمة: احصل على ٢٥/٢٥ في تحدّي المعرفة.";
       comicSound("reveal");
       toast("تم اكتشاف مهمة سرية: الحارس المجهول!");
       emblemTaps = 0;
@@ -2359,8 +2364,16 @@ async function loadShop() {
     let balance = 0;
     if (name) {
       try {
-        const { data: stats } = await supabaseClient.from("event_leaderboard").select("total_score").eq("player_key", name).maybeSingle();
-        balance = Number(stats?.total_score || 0);
+        const { data: stats } = await supabaseClient
+          .from("event_leaderboard")
+          .select("total_score,game_points,quiz_points")
+          .eq("player_key", name)
+          .maybeSingle();
+        balance = stats
+          ? Number(stats.total_score !== undefined && stats.total_score !== null
+            ? stats.total_score
+            : (Number(stats.game_points || 0) + Number(stats.quiz_points || 0)))
+          : 0;
       } catch (e) {}
     }
     $("shop-balance").textContent = ar(balance);
