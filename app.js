@@ -1791,10 +1791,9 @@ $("booth-checkin-submit")?.addEventListener("click", async () => {
   const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Riyadh", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
   let state = safeStorage.getJSON(KEY, {});
   if (state.day !== today()) {
-    state = { ...state, day: today(), dailyGame: false, dailyQuiz: false, dailyVisit: false };
+    state = { ...state, day: today(), dailyGame: false, dailyQuiz: false };
   }
   state.totalPoints = Number(state.totalPoints || 0);
-  state.visitedBooths = Array.isArray(state.visitedBooths) ? state.visitedBooths : [];
 
   const save = () => {
     safeStorage.setJSON(KEY, state);
@@ -1803,19 +1802,18 @@ $("booth-checkin-submit")?.addEventListener("click", async () => {
 
   const missions = [
     { id: "dailyGame", title: "اختبر مهارتك", desc: "أنه جولة لعب وسجّل ٥ نقاط على الأقل.", icon: "⚡" },
-    { id: "dailyQuiz", title: "عقل الحارس", desc: "أكمل الاختبار المعرفي اليوم.", icon: "✦" },
-    { id: "dailyVisit", title: "مستكشف الأركان", desc: "سجّل زيارة بوث واحد عبر QR.", icon: "⌖" }
+    { id: "dailyQuiz", title: "عقل الحارس", desc: "أكمل الاختبار المعرفي اليوم.", icon: "✦" }
   ];
 
-  const rankFor = points => points >= 500 ? "أسطورة الوعي" : points >= 250 ? "حارس خبير" : points >= 100 ? "حارس متقدم" : points >= 30 ? "مستكشف" : "مبتدئ";
+  const rankFor = points => points >= 500 ? "أسطورة الوعي" : points >= 250 ? "حارس خبير" : points >= 100 ? "حارس متقدم" : points >= 30 ? "حارس مبتدئ" : "مبتدئ";
 
   function render() {
     const done = missions.filter(m => state[m.id]).length;
     const label = $("mission-progress-value");
     const fill = $("mission-progress-fill");
     const grid = $("daily-missions");
-    if (label) label.textContent = `${ar(done)} / ٣`;
-    if (fill) fill.style.width = `${(done / 3) * 100}%`;
+    if (label) label.textContent = `${ar(done)} / ٢`;
+    if (fill) fill.style.width = `${(done / 2) * 100}%`;
     if (grid) {
       grid.replaceChildren();
       missions.forEach(m => {
@@ -1838,28 +1836,8 @@ $("booth-checkin-submit")?.addEventListener("click", async () => {
     const rank = $("hero-rank");
     if (rank) rank.textContent = `رتبة: ${rankFor(state.totalPoints)}`;
     const certificate = $("mission-certificate");
-    if (certificate) certificate.classList.toggle("hidden", done !== missions.length);
+    if (certificate) certificate.classList.toggle("hidden", done !== 2);
 
-    const collection = $("booth-collection");
-    if (collection) {
-      collection.replaceChildren();
-      if (!state.visitedBooths.length) {
-        const empty = document.createElement("span");
-        empty.className = "collection-empty";
-        empty.textContent = "ستظهر بطاقاتك بعد تسجيل الزيارات.";
-        collection.append(empty);
-      }
-      state.visitedBooths.forEach(item => {
-        const card = document.createElement("span");
-        card.className = "collection-card";
-        const mark = document.createElement("b");
-        mark.textContent = "✦";
-        const name = document.createElement("small");
-        name.textContent = item.name;
-        card.append(mark, name);
-        collection.append(card);
-      });
-    }
   }
 
   window.addEventListener("comic:game-finished", e => {
@@ -1871,19 +1849,6 @@ $("booth-checkin-submit")?.addEventListener("click", async () => {
   window.addEventListener("comic:quiz-completed", e => {
     state.dailyQuiz = true;
     state.totalPoints += Number(e.detail?.points || 0);
-    save();
-  });
-  const addBoothCard = e => {
-    const id = String(e.detail?.boothId || "");
-    if (id && !state.visitedBooths.some(x => x.id === id)) {
-      state.visitedBooths.push({ id, name: String(e.detail?.boothName || "بوث") });
-      save();
-    }
-  };
-  window.addEventListener("comic:booth-card", addBoothCard);
-  window.addEventListener("comic:booth-visited", e => {
-    state.dailyVisit = true;
-    addBoothCard(e);
     save();
   });
 
@@ -2005,8 +1970,8 @@ $("booth-checkin-submit")?.addEventListener("click", async () => {
   }
 
   $("certificate-download")?.addEventListener("click", async () => {
-    if (missions.some(m => !state[m.id])) {
-      toast("أكمل جميع المهمات أولًا لإصدار الشهادة.");
+    if (!state.dailyGame || !state.dailyQuiz) {
+      toast("أكمل مهمتي اختبر مهارتك وعقل الحارس أولًا لإصدار الشهادة.");
       return;
     }
     const button = $("certificate-download");
