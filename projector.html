@@ -703,7 +703,8 @@
         const { data, error } = await supabaseClient
           .from('community_artworks')
           .select('id,panel_number,player_name')
-          .order('panel_number', { ascending: true });
+          .order('panel_number', { ascending: true })
+          .range(0, 119);
 
         const rows = (!error && data) ? data : [];
         const byPanel = new Map(rows.map(r => [Number(r.panel_number), r]));

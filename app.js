@@ -2140,7 +2140,8 @@ async function loadArtwork() {
     const { data, error } = await supabaseClient
       .from("community_artworks")
       .select("id,panel_number,player_name,created_at")
-      .order("panel_number", { ascending: true });
+      .order("panel_number", { ascending: true })
+      .range(0, ART_PANEL_COUNT - 1);
 
     if (error) {
       console.warn("community_artworks load:", error);
@@ -2224,7 +2225,7 @@ async function renderAdminArt() {
   const root = $("admin-art-list");
   if (!root || !supabaseClient) return;
   try {
-    const { data, error } = await supabaseClient.from("community_artworks").select("id,panel_number,player_name").order("panel_number");
+    const { data, error } = await supabaseClient.from("community_artworks").select("id,panel_number,player_name").order("panel_number").range(0, ART_PANEL_COUNT - 1);
     if (error) return;
     root.replaceChildren();
     if (!data?.length) { root.textContent = "لم تُكشف أي مربعات بعد."; return; }
